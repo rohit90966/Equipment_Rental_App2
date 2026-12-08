@@ -84,19 +84,20 @@ public class BookingController {
      * Update booking status according to valid business workflow transitions.
      * Status updates are restricted to authorized actors (e.g. owners approve/reject).
      */
-//    @PutMapping("/{id}/status")
-//    public ResponseEntity<BookingResponse> updateBookingStatus(
-//            @PathVariable Long id,
-//            @Valid @RequestBody(required = false) BookingStatusUpdateRequest request,
-//            @RequestParam(value = "status", required = false) com.farm.equipmentRental.entity.BookingStatus statusParam) {
-//        com.farm.equipmentRental.entity.BookingStatus targetStatus =
-//                (request != null && request.getStatus() != null) ? request.getStatus() : statusParam;
-//        if (targetStatus == null) {
-//            throw new com.farm.equipmentRental.exception.BadRequestException("Status must be provided in request body or as a query parameter.");
-//        }
-//        BookingResponse response = bookingService.updateBookingStatus(id, targetStatus);
-//        return ResponseEntity.ok(response);
-//    }
+    @PutMapping("/{id}/status")
+    public ResponseEntity<BookingResponse> updateBookingStatus(
+            @PathVariable Long id,
+            @RequestBody(required = false) BookingStatusUpdateRequest request,
+            @RequestParam(value = "status", required = false) com.farm.equipmentRental.entity.enums.BookingStatus statusParam) {
+        com.farm.equipmentRental.entity.enums.BookingStatus targetStatus =
+                (request != null && request.getStatus() != null) ? request.getStatus() : statusParam;
+        if (targetStatus == null) {
+            throw new com.farm.equipmentRental.exception.BadRequestException(
+                    "Status must be provided in request body or as a query parameter.");
+        }
+        BookingResponse response = bookingService.updateBookingStatus(id, targetStatus);
+        return ResponseEntity.ok(response);
+    }
 
     /**
      * Cancel an active or pending booking.

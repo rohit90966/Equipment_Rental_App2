@@ -298,7 +298,7 @@ const AdminDashboard = () => {
               {statsLoading ? '...' : (stats?.totalUsers ?? '—')}
             </div>
             <div className="text-[10px] text-charcoal-700/60 mt-0.5">
-              {stats?.farmerCount ?? 0} farmers • {stats?.ownerCount ?? 0} owners
+              {stats?.farmers ?? 0} farmers • {stats?.owners ?? 0} owners
             </div>
           </div>
 
@@ -324,7 +324,7 @@ const AdminDashboard = () => {
               {statsLoading ? '...' : (stats?.totalBookings ?? '—')}
             </div>
             <div className="text-[10px] text-charcoal-700/60 mt-0.5">
-              {stats?.bookingsActive ?? 0} in active field use
+              {stats?.active ?? 0} in active field use
             </div>
           </div>
 
@@ -334,10 +334,10 @@ const AdminDashboard = () => {
               <Clock className="w-4 h-4 text-amber-600" />
             </div>
             <div className="font-display text-2xl font-black text-forest-900">
-              {statsLoading ? '...' : (stats?.bookingsPendingApproval ?? '—')}
+              {statsLoading ? '...' : (stats?.pendingApproval ?? '—')}
             </div>
             <div className="text-[10px] text-charcoal-700/60 mt-0.5">
-              {stats?.bookingsPendingPayment ?? 0} unpaid pending
+              {stats?.pendingPayment ?? 0} unpaid pending
             </div>
           </div>
 
@@ -347,7 +347,7 @@ const AdminDashboard = () => {
               <AlertTriangle className="w-4 h-4 text-amber-600" />
             </div>
             <div className="font-display text-2xl font-black text-forest-900">
-              {statsLoading ? '...' : (stats?.errorEventsCount ?? 0)}
+              {statsLoading ? '...' : (stats?.operationalErrors ?? 0)}
             </div>
             <div className="text-[10px] text-charcoal-700/60 mt-0.5">
               Logged in operational events
@@ -360,7 +360,7 @@ const AdminDashboard = () => {
               <Terminal className="w-4 h-4 text-emerald-700" />
             </div>
             <div className="font-display text-2xl font-black text-forest-900">
-              {statsLoading ? '...' : (stats?.pendingDltCount ?? 0)}
+              {statsLoading ? '...' : (stats?.dltPendingCount ?? 0)}
             </div>
             <div className="text-[10px] text-charcoal-700/60 mt-0.5">
               Dead-letter messages
@@ -375,8 +375,8 @@ const AdminDashboard = () => {
             { id: 'users', label: 'User Directory', icon: Users, count: stats?.totalUsers },
             { id: 'equipment', label: 'Fleet Inventory', icon: Tractor, count: stats?.totalEquipment },
             { id: 'bookings', label: 'Bookings Audit', icon: Calendar, count: stats?.totalBookings },
-            { id: 'events', label: 'Operational Event Logs', icon: FileText, count: stats?.errorEventsCount },
-            { id: 'dlt', label: 'Kafka Dead-Letter Queue', icon: Database, count: stats?.pendingDltCount },
+            { id: 'events', label: 'Operational Event Logs', icon: FileText, count: stats?.operationalErrors },
+            { id: 'dlt', label: 'Kafka Dead-Letter Queue', icon: Database, count: stats?.dltPendingCount },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -418,15 +418,15 @@ const AdminDashboard = () => {
                 <div className="space-y-3 text-xs">
                   <div className="flex justify-between items-center py-2 border-b border-sage-100">
                     <span className="text-charcoal-700">Farmers (Renters)</span>
-                    <span className="font-bold text-forest-900">{stats?.farmerCount ?? 0}</span>
+                    <span className="font-bold text-forest-900">{stats?.farmers ?? 0}</span>
                   </div>
                   <div className="flex justify-between items-center py-2 border-b border-sage-100">
                     <span className="text-charcoal-700">Equipment Owners</span>
-                    <span className="font-bold text-forest-900">{stats?.ownerCount ?? 0}</span>
+                    <span className="font-bold text-forest-900">{stats?.owners ?? 0}</span>
                   </div>
                   <div className="flex justify-between items-center py-2">
                     <span className="text-charcoal-700">Platform Administrators</span>
-                    <span className="font-bold text-forest-900">{stats?.adminCount ?? 0}</span>
+                    <span className="font-bold text-forest-900">{stats?.admins ?? 0}</span>
                   </div>
                 </div>
                 <button
@@ -447,25 +447,25 @@ const AdminDashboard = () => {
                   <div className="flex justify-between items-center py-2 border-b border-sage-100">
                     <span className="text-charcoal-700">Awaiting Payment</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                      {stats?.bookingsPendingPayment ?? 0}
+                      {stats?.pendingPayment ?? 0}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2 border-b border-sage-100">
                     <span className="text-charcoal-700">Pending Owner Approval</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
-                      {stats?.bookingsPendingApproval ?? 0}
+                      {stats?.pendingApproval ?? 0}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2 border-b border-sage-100">
                     <span className="text-charcoal-700">Active Field Deployments</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                      {stats?.bookingsActive ?? 0}
+                      {stats?.active ?? 0}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2">
                     <span className="text-charcoal-700">Completed Contracts</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-forest-900">
-                      {stats?.bookingsCompleted ?? 0}
+                      {stats?.completed ?? 0}
                     </span>
                   </div>
                 </div>
@@ -494,15 +494,15 @@ const AdminDashboard = () => {
                   <div className="flex justify-between items-center py-2 border-b border-sage-100">
                     <span className="text-charcoal-700">Dead-Letter Queue Pending</span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      (stats?.pendingDltCount ?? 0) > 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'
+                      (stats?.dltPendingCount ?? 0) > 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'
                     }`}>
-                      {stats?.pendingDltCount ?? 0} items
+                      {stats?.dltPendingCount ?? 0} items
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2 border-b border-sage-100">
                     <span className="text-charcoal-700">Operational Log Records</span>
                     <span className="font-bold text-forest-900">
-                      {stats?.errorEventsCount ?? 0} recorded
+                      {stats?.operationalErrors ?? 0} recorded
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2">

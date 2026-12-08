@@ -62,7 +62,9 @@ const EquipmentDetailPage = () => {
   const [paymentDetails, setPaymentDetails] = useState(null);
   const [paymentError, setPaymentError] = useState(null);
 
-  // Review Submission State (if user wants to write a review)
+  // Review Submission State (if user has a completed booking for this equipment)
+  const [eligibleBookings, setEligibleBookings] = useState([]);
+  const [selectedBookingId, setSelectedBookingId] = useState('');
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [reviewLoading, setReviewLoading] = useState(false);
@@ -77,7 +79,7 @@ const EquipmentDetailPage = () => {
 
   useEffect(() => {
     fetchEquipmentAndReviews();
-  }, [id]);
+  }, [id, isAuthenticated]);
 
   const fetchEquipmentAndReviews = async () => {
     setLoading(true);
@@ -85,12 +87,33 @@ const EquipmentDetailPage = () => {
       const eqRes = await api.get(`/equipment/${id}`);
       setEquipment(eqRes.data);
 
+      let loadedReviews = [];
       // Fetch reviews via GET /api/reviews/equipment/{equipmentId}
       try {
         const revRes = await api.get(`/reviews/equipment/${id}`);
-        setReviews(revRes.data);
+        loadedReviews = revRes.data || [];
+        setReviews(loadedReviews);
       } catch (e) {
         console.warn('Reviews not yet available for this item');
+      }
+
+      if (isAuthenticated) {
+        try {
+          const bkgRes = await api.get('/bookings/my-bookings');
+          const completedForMachine = (bkgRes.data || []).filter(
+            (b) =>
+              b.equipmentId === Number(id) &&
+              b.status === 'COMPLETED' &&
+              !loadedReviews.some((r) => r.bookingId === b.id)
+          );
+          setEligibleBookings(completedForMachine);
+          setSelectedBookingId(completedForMachine.length > 0 ? String(completedForMachine[0].id) : '');
+        } catch {
+          setEligibleBookings([]);
+        }
+      } else {
+        setEligibleBookings([]);
+        setSelectedBookingId('');
       }
     } catch (err) {
       console.error('Failed to load equipment detail:', err);
@@ -210,19 +233,21 @@ const EquipmentDetailPage = () => {
       navigate('/login');
       return;
     }
+    if (!selectedBookingId) {
+      setReviewError('You need a completed booking for this equipment to submit a review.');
+      return;
+    }
     setReviewLoading(true);
     setReviewError(null);
     try {
       await api.post('/reviews', {
-        equipmentId: Number(id),
+        bookingId: Number(selectedBookingId),
         rating: Number(rating),
         comment: comment.trim(),
       });
       setReviewSuccess(true);
       setComment('');
-      // Refresh reviews
-      const revRes = await api.get(`/reviews/equipment/${id}`);
-      setReviews(revRes.data);
+      await fetchEquipmentAndReviews();
     } catch (err) {
       setReviewError(err.response?.data?.message || 'Failed to submit review.');
     } finally {
@@ -523,7 +548,7 @@ const EquipmentDetailPage = () => {
 
               {/* Write Review Form */}
               {isAuthenticated && (
-                <form onSubmit={handleReviewSubmit} className="pt-6 border-t border-sage-100 space-y-4">
+                <div className="pt-6 border-t border-sage-100 space-y-4">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-forest-900">
                     Leave a Review
                   </h4>
@@ -532,44 +557,70 @@ const EquipmentDetailPage = () => {
                       Review submitted successfully!
                     </div>
                   )}
-                  {reviewError && (
-                    <div className="p-3 bg-red-50 text-red-800 text-xs rounded-xl font-medium">
-                      {reviewError}
+                  {eligibleBookings.length === 0 ? (
+                    <div className="p-3 bg-sage-50 text-charcoal-700/75 text-xs rounded-xl border border-sage-200">
+                      Complete a rental booking for this machine to leave a verified review.
                     </div>
+                  ) : (
+                    <form onSubmit={handleReviewSubmit} className="space-y-4">
+                      {reviewError && (
+                        <div className="p-3 bg-red-50 text-red-800 text-xs rounded-xl font-medium">
+                          {reviewError}
+                        </div>
+                      )}
+                      {eligibleBookings.length > 1 && (
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-700 mb-1">
+                            Completed Booking
+                          </label>
+                          <select
+                            value={selectedBookingId}
+                            onChange={(e) => setSelectedBookingId(e.target.value)}
+                            className="w-full bg-sage-50 rounded-xl p-2 text-xs text-charcoal-800 border border-sage-200 focus:outline-none"
+                          >
+                            {eligibleBookings.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                Booking #{b.id} ({b.startDate} to {b.endDate})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-3">
+                        <label className="text-xs text-charcoal-700 font-semibold">Rating:</label>
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((num) => (
+                            <button
+                              type="button"
+                              key={num}
+                              onClick={() => setRating(num)}
+                              className={`p-1 rounded ${rating >= num ? 'text-amber-500' : 'text-sage-300'}`}
+                            >
+                              <Star className="w-5 h-5 fill-current" />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <textarea
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          placeholder="Share your experience regarding performance, fuel efficiency, or condition..."
+                          rows={3}
+                          required
+                          className="w-full bg-sage-50 rounded-xl p-3 text-xs text-charcoal-800 border border-sage-200 focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={reviewLoading}
+                        className="px-4 py-2 bg-forest-900 text-ivory text-xs font-bold rounded-xl hover:bg-forest-800 transition disabled:opacity-50"
+                      >
+                        {reviewLoading ? 'Submitting...' : 'Post Review'}
+                      </button>
+                    </form>
                   )}
-                  <div className="flex items-center gap-3">
-                    <label className="text-xs text-charcoal-700 font-semibold">Rating:</label>
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map((num) => (
-                        <button
-                          type="button"
-                          key={num}
-                          onClick={() => setRating(num)}
-                          className={`p-1 rounded ${rating >= num ? 'text-amber-500' : 'text-sage-300'}`}
-                        >
-                          <Star className="w-5 h-5 fill-current" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <textarea
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      placeholder="Share your experience regarding performance, fuel efficiency, or condition..."
-                      rows={3}
-                      required
-                      className="w-full bg-sage-50 rounded-xl p-3 text-xs text-charcoal-800 border border-sage-200 focus:outline-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={reviewLoading}
-                    className="px-4 py-2 bg-forest-900 text-ivory text-xs font-bold rounded-xl hover:bg-forest-800 transition disabled:opacity-50"
-                  >
-                    {reviewLoading ? 'Submitting...' : 'Post Review'}
-                  </button>
-                </form>
+                </div>
               )}
             </div>
           </div>

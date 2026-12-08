@@ -132,7 +132,7 @@ const OwnerDashboard = () => {
         for (let i = 1; i < formImageFiles.length; i++) {
           try {
             const imgData = new FormData();
-            imgData.append('file', formImageFiles[i]);
+            imgData.append('image', formImageFiles[i]);
             await api.post(`/equipment/${createdEquipment.id}/images`, imgData, {
               headers: { 'Content-Type': 'multipart/form-data' },
             });

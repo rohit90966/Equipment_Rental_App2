@@ -8,6 +8,7 @@ import com.farm.equipmentRental.entity.OperationalEvent;
 import com.farm.equipmentRental.entity.OperationalEvent.Severity;
 import com.farm.equipmentRental.entity.User;
 import com.farm.equipmentRental.entity.enums.BookingStatus;
+import com.farm.equipmentRental.entity.enums.EquipmentCategory;
 import com.farm.equipmentRental.entity.enums.EquipmentStatus;
 import com.farm.equipmentRental.entity.enums.UserRole;
 import com.farm.equipmentRental.exception.BadRequestException;
@@ -173,7 +174,25 @@ public class AdminService {
     @Transactional(readOnly = true)
     public Page<EquipmentResponse> getEquipment(String category, Boolean available, int page, int size) {
         Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by("createdAt").descending());
-        // Simple paged fetch — extend with Specification if more filters are needed
+        EquipmentCategory parsedCategory = null;
+        if (category != null && !category.isBlank()) {
+            try {
+                parsedCategory = EquipmentCategory.valueOf(category.trim().toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw new BadRequestException("Invalid equipment category: " + category);
+            }
+        }
+
+        if (parsedCategory != null && available != null) {
+            return equipmentRepository.findByCategoryAndAvailable(parsedCategory, available, pageable)
+                    .map(EquipmentResponse::fromEntity);
+        } else if (parsedCategory != null) {
+            return equipmentRepository.findByCategory(parsedCategory, pageable)
+                    .map(EquipmentResponse::fromEntity);
+        } else if (available != null) {
+            return equipmentRepository.findByAvailable(available, pageable)
+                    .map(EquipmentResponse::fromEntity);
+        }
         return equipmentRepository.findAll(pageable).map(EquipmentResponse::fromEntity);
     }
 

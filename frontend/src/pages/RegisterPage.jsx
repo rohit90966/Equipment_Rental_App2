@@ -162,6 +162,7 @@ const RegisterPage = () => {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="9876543210"
+                  required
                   className="w-full bg-transparent p-2.5 text-xs text-charcoal-800 focus:outline-none"
                 />
               </div>
