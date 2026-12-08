@@ -14,9 +14,32 @@ import {
   Clock, 
   Sparkles,
   ArrowLeft,
-  CreditCard
+  CreditCard,
+  ExternalLink,
+  Navigation,
+  Compass
 } from 'lucide-react';
 import { initiateRazorpayCheckout } from '../services/razorpayService';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
+
+// Fix Leaflet's missing marker icon
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+});
+
+const equipmentPinIcon = L.icon({
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41]
+});
 
 const EquipmentDetailPage = () => {
   const { id } = useParams();
@@ -25,6 +48,7 @@ const EquipmentDetailPage = () => {
 
   const [equipment, setEquipment] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -44,6 +68,12 @@ const EquipmentDetailPage = () => {
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewSuccess, setReviewSuccess] = useState(false);
   const [reviewError, setReviewError] = useState(null);
+
+  const formatLocation = (eq) => {
+    if (!eq) return 'Regional Depot';
+    const parts = [eq.village, eq.district, eq.state].filter(Boolean);
+    return parts.length > 0 ? parts.join(', ') : 'Regional Depot';
+  };
 
   useEffect(() => {
     fetchEquipmentAndReviews();
@@ -245,28 +275,78 @@ const EquipmentDetailPage = () => {
           
           {/* Main Details (Left 7 cols) */}
           <div className="lg:col-span-7 space-y-8">
-            {/* Main Showcase Image */}
-            <div className="rounded-3xl overflow-hidden border-2 border-sage-200 shadow-premium relative bg-forest-900 h-[420px]">
-              <img
-                src={getEquipmentImageUrl(equipment.imageUrl, equipment.category)}
-                alt={equipment.name}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute top-4 left-4 flex gap-2">
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md ${
-                    isAvailable
-                      ? 'bg-forest-900/90 text-lime-accent'
-                      : 'bg-amber-900/90 text-amber-200'
-                  }`}
-                >
-                  {equipment.status}
-                </span>
-                <span className="px-3 py-1 rounded-full bg-charcoal-900/80 backdrop-blur-md text-xs font-bold text-ivory">
-                  {equipment.category}
-                </span>
-              </div>
-            </div>
+            {/* Multi-Image Showcase Gallery */}
+            {(() => {
+              const galleryImages = (equipment.imageUrls && equipment.imageUrls.length > 0)
+                ? equipment.imageUrls
+                : [equipment.imageUrl].filter(Boolean);
+              const activeImage = galleryImages[activeImageIndex] || equipment.imageUrl;
+
+              return (
+                <div className="space-y-3">
+                  <div className="rounded-3xl overflow-hidden border-2 border-sage-200 shadow-premium relative bg-forest-900 h-[420px]">
+                    <img
+                      src={getEquipmentImageUrl(activeImage, equipment.category)}
+                      alt={equipment.name}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = categoryMeta.image;
+                      }}
+                      className="w-full h-full object-cover transition-all duration-300"
+                    />
+                    <div className="absolute top-4 left-4 flex gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md ${
+                          isAvailable
+                            ? 'bg-forest-900/90 text-lime-accent'
+                            : 'bg-amber-900/90 text-amber-200'
+                        }`}
+                      >
+                        {equipment.status}
+                      </span>
+                      <span className="px-3 py-1 rounded-full bg-charcoal-900/80 backdrop-blur-md text-xs font-bold text-ivory">
+                        {equipment.category}
+                      </span>
+                    </div>
+
+                    {/* Image Counter Badge */}
+                    {galleryImages.length > 1 && (
+                      <div className="absolute bottom-4 right-4 px-3 py-1 rounded-full bg-charcoal-900/80 backdrop-blur-md text-xs font-bold text-ivory">
+                        {activeImageIndex + 1} / {galleryImages.length}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Thumbnail Row */}
+                  {galleryImages.length > 1 && (
+                    <div className="flex gap-2 overflow-x-auto pb-1">
+                      {galleryImages.map((imgUrl, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setActiveImageIndex(idx)}
+                          className={`h-16 w-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
+                            idx === activeImageIndex
+                              ? 'border-emerald-700 ring-2 ring-emerald-700/30'
+                              : 'border-sage-200 hover:border-sage-400 opacity-70 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={getEquipmentImageUrl(imgUrl, equipment.category)}
+                            alt={`Thumbnail ${idx + 1}`}
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = categoryMeta.image;
+                            }}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Equipment Name & Core Attributes */}
             <div className="bg-white rounded-3xl p-8 border border-sage-200 shadow-subtle space-y-6">
@@ -322,6 +402,73 @@ const EquipmentDetailPage = () => {
                 </div>
               </div>
             </div>
+
+            {/* Equipment Pickup Location & Interactive Leaflet Map */}
+            {equipment.latitude && equipment.longitude && (
+              <div className="bg-white rounded-3xl p-8 border border-sage-200 shadow-subtle space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-forest-900 flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-emerald-700" />
+                      Equipment Pickup Location
+                    </h3>
+                    <p className="text-xs text-charcoal-700/80 mt-1">
+                      {equipment.pickupAddress || `${equipment.village || ''}, ${equipment.district || ''}, ${equipment.state || ''}`}
+                    </p>
+                  </div>
+
+                  {/* External Directions Buttons (No Google Maps API keys required) */}
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${equipment.latitude},${equipment.longitude}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest-900 text-ivory text-xs font-bold hover:bg-forest-800 transition shadow-sm"
+                    >
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>Directions</span>
+                      <ExternalLink className="w-3 h-3 opacity-70" />
+                    </a>
+                    <a
+                      href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=;${equipment.latitude}%2C${equipment.longitude}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage-100 text-forest-900 text-xs font-bold hover:bg-sage-200 transition"
+                    >
+                      <Compass className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>OSM Route</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Leaflet Map */}
+                <div className="rounded-2xl overflow-hidden border border-sage-200 h-64 w-full relative z-0">
+                  <MapContainer
+                    center={[equipment.latitude, equipment.longitude]}
+                    zoom={13}
+                    scrollWheelZoom={false}
+                    style={{ height: '100%', width: '100%' }}
+                  >
+                    <TileLayer
+                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <Marker
+                      position={[equipment.latitude, equipment.longitude]}
+                      icon={equipmentPinIcon}
+                    >
+                      <Popup>
+                        <div className="text-xs space-y-1">
+                          <p className="font-bold text-forest-900">{equipment.name}</p>
+                          <p className="text-charcoal-700 text-[11px]">{equipment.pickupAddress || formatLocation(equipment)}</p>
+                          <p className="text-emerald-700 font-bold">₹{dailyRate.toLocaleString()} / day</p>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  </MapContainer>
+                </div>
+              </div>
+            )}
 
             {/* Customer Reviews & Feedback Section */}
             <div className="bg-white rounded-3xl p-8 border border-sage-200 shadow-subtle space-y-6">

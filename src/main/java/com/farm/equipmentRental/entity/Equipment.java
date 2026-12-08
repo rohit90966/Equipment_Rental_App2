@@ -58,6 +58,18 @@ public class Equipment {
     @Column(length = 10)
     private String postalCode;
 
+    /** Equipment pickup latitude (WGS-84). Null means no location set. */
+    @Column
+    private Double latitude;
+
+    /** Equipment pickup longitude (WGS-84). Null means no location set. */
+    @Column
+    private Double longitude;
+
+    /** Human-readable pickup address resolved from coordinates or entered manually. */
+    @Column(length = 500)
+    private String pickupAddress;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;

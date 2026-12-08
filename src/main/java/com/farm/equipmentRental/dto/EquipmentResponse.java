@@ -11,6 +11,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -28,10 +29,20 @@ public class EquipmentResponse {
     private boolean available;
     private EquipmentStatus status;
     private String imageUrl;
+    /** All image URLs for this equipment listing (ordered). */
+    private List<String> imageUrls;
     private String village;
     private String district;
     private String state;
     private String postalCode;
+    /** Equipment pickup latitude (WGS-84). Null if not set. */
+    private Double latitude;
+    /** Equipment pickup longitude (WGS-84). Null if not set. */
+    private Double longitude;
+    /** Human-readable pickup address resolved from coordinates or entered manually. */
+    private String pickupAddress;
+    /** Distance in km from search origin, populated only by nearby-search queries. */
+    private Double distanceKm;
     private Long ownerId;
     private String ownerName;
     private String ownerPhone;
@@ -56,6 +67,9 @@ public class EquipmentResponse {
                 .district(equipment.getDistrict())
                 .state(equipment.getState())
                 .postalCode(equipment.getPostalCode())
+                .latitude(equipment.getLatitude())
+                .longitude(equipment.getLongitude())
+                .pickupAddress(equipment.getPickupAddress())
                 .ownerId(equipment.getOwner() != null ? equipment.getOwner().getId() : null)
                 .ownerName(equipment.getOwner() != null ? equipment.getOwner().getFullName() : null)
                 .ownerPhone(equipment.getOwner() != null ? equipment.getOwner().getPhone() : null)

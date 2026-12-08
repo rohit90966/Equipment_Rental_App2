@@ -14,8 +14,11 @@ import {
   Upload, 
   AlertCircle,
   Play,
-  CheckCircle2
+  CheckCircle2,
+  Trash2,
+  Images
 } from 'lucide-react';
+import LocationPicker from '../components/LocationPicker';
 
 const OwnerDashboard = () => {
   const { user } = useAuth();
@@ -34,7 +37,10 @@ const OwnerDashboard = () => {
   const [formState, setFormState] = useState('');
   const [formPostalCode, setFormPostalCode] = useState('');
   const [formDescription, setFormDescription] = useState('');
-  const [formImageFile, setFormImageFile] = useState(null);
+  const [formLatitude, setFormLatitude] = useState(null);
+  const [formLongitude, setFormLongitude] = useState(null);
+  const [formPickupAddress, setFormPickupAddress] = useState('');
+  const [formImageFiles, setFormImageFiles] = useState([]); // Multiple images
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
 
@@ -96,15 +102,45 @@ const OwnerDashboard = () => {
         formData.append('postalCode', formPostalCode.trim());
       }
       formData.append('description', formDescription.trim());
-      if (formImageFile) {
-        formData.append('image', formImageFile);
+
+      // GPS Coordinates & Pickup Address
+      if (formLatitude != null) {
+        formData.append('latitude', formLatitude);
+      }
+      if (formLongitude != null) {
+        formData.append('longitude', formLongitude);
+      }
+      if (formPickupAddress.trim()) {
+        formData.append('pickupAddress', formPickupAddress.trim());
       }
 
-      await api.post('/equipment', formData, {
+      // First image as primary image
+      if (formImageFiles.length > 0) {
+        formData.append('image', formImageFiles[0]);
+      }
+
+      const res = await api.post('/equipment', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
+
+      const createdEquipment = res.data;
+
+      // Upload remaining photos (if any) to POST /api/equipment/{id}/images
+      if (formImageFiles.length > 1 && createdEquipment?.id) {
+        for (let i = 1; i < formImageFiles.length; i++) {
+          try {
+            const imgData = new FormData();
+            imgData.append('file', formImageFiles[i]);
+            await api.post(`/equipment/${createdEquipment.id}/images`, imgData, {
+              headers: { 'Content-Type': 'multipart/form-data' },
+            });
+          } catch (uploadErr) {
+            console.warn(`Failed to upload secondary image #${i}:`, uploadErr);
+          }
+        }
+      }
 
       // Reset form & close modal
       setFormName('');
@@ -115,7 +151,10 @@ const OwnerDashboard = () => {
       setFormState('');
       setFormPostalCode('');
       setFormDescription('');
-      setFormImageFile(null);
+      setFormLatitude(null);
+      setFormLongitude(null);
+      setFormPickupAddress('');
+      setFormImageFiles([]);
       setModalOpen(false);
 
       // Reload fleet list
@@ -224,6 +263,10 @@ const OwnerDashboard = () => {
                     <img
                       src={getEquipmentImageUrl(eq.imageUrl, eq.category)}
                       alt={eq.name}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = (CATEGORY_METADATA[eq.category] || CATEGORY_METADATA.TRACTOR).image;
+                      }}
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-forest-900/85 backdrop-blur-md text-[10px] font-bold text-lime-accent">
@@ -562,23 +605,74 @@ const OwnerDashboard = () => {
                 />
               </div>
 
+              {/* GPS Coordinates & Interactive Map LocationPicker */}
+              <div className="pt-2 border-t border-sage-100">
+                <LocationPicker
+                  latitude={formLatitude}
+                  longitude={formLongitude}
+                  pickupAddress={formPickupAddress}
+                  onChange={({ latitude, longitude, pickupAddress }) => {
+                    setFormLatitude(latitude);
+                    setFormLongitude(longitude);
+                    setFormPickupAddress(pickupAddress);
+                  }}
+                />
+              </div>
+
+              {/* Multiple Machinery Photographs */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-700 mb-1">
-                  Machinery Photograph (Optional)
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-charcoal-700">
+                    Machinery Photographs (Up to 5 images)
+                  </label>
+                  <span className="text-[10px] text-charcoal-700/60 font-semibold">
+                    {formImageFiles.length} / 5 selected
+                  </span>
+                </div>
+
                 <div className="border-2 border-dashed border-sage-200 rounded-xl p-4 text-center bg-sage-50/50 hover:bg-sage-50 transition cursor-pointer relative">
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => setFormImageFile(e.target.files[0])}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                    multiple
+                    disabled={formImageFiles.length >= 5}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      const combined = [...formImageFiles, ...files].slice(0, 5);
+                      setFormImageFiles(combined);
+                    }}
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full disabled:cursor-not-allowed"
                   />
                   <Upload className="w-6 h-6 text-emerald-700 mx-auto mb-1" />
                   <span className="text-xs text-charcoal-700 font-semibold block">
-                    {formImageFile ? formImageFile.name : 'Click to select machinery photo'}
+                    Click to select machinery photos
                   </span>
-                  <span className="text-[10px] text-charcoal-700/60">JPG, PNG up to 10MB</span>
+                  <span className="text-[10px] text-charcoal-700/60">
+                    JPG, PNG up to 10MB each. The first image serves as the listing thumbnail.
+                  </span>
                 </div>
+
+                {/* Selected Image Badges */}
+                {formImageFiles.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {formImageFiles.map((file, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-100 text-forest-900 text-[11px] font-medium"
+                      >
+                        <span className="text-emerald-700 font-bold">#{idx + 1}</span>
+                        <span className="truncate max-w-[120px]">{file.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setFormImageFiles(formImageFiles.filter((_, i) => i !== idx))}
+                          className="text-red-500 hover:text-red-700 ml-1"
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="pt-4 flex items-center justify-end gap-3">

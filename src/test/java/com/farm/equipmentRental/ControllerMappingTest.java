@@ -5,6 +5,7 @@ import com.farm.equipmentRental.controller.BookingController;
 import com.farm.equipmentRental.controller.EquipmentController;
 import com.farm.equipmentRental.controller.ReviewController;
 import com.farm.equipmentRental.dto.*;
+import com.farm.equipmentRental.entity.User;
 import com.farm.equipmentRental.entity.enums.BookingStatus;
 import com.farm.equipmentRental.entity.enums.EquipmentCategory;
 import com.farm.equipmentRental.entity.enums.EquipmentStatus;
@@ -13,13 +14,17 @@ import com.farm.equipmentRental.exception.GlobalExceptionHandler;
 import com.farm.equipmentRental.exception.ResourceNotFoundException;
 import com.farm.equipmentRental.service.AppUserService;
 import com.farm.equipmentRental.service.BookingService;
+import com.farm.equipmentRental.service.CurrentUserService;
 import com.farm.equipmentRental.service.EquipmentService;
 import com.farm.equipmentRental.service.ReviewService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -35,12 +40,18 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(controllers = {
-        AppUserController.class,
-        EquipmentController.class,
-        BookingController.class,
-        ReviewController.class
-})
+@WebMvcTest(
+        controllers = {
+                AppUserController.class,
+                EquipmentController.class,
+                BookingController.class,
+                ReviewController.class
+        },
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.REGEX,
+                pattern = "com\\.farm\\.equipmentRental\\.(config\\.SecurityConfig|security\\..*)"
+        )
+)
 @AutoConfigureMockMvc(addFilters = false)
 @Import(GlobalExceptionHandler.class)
 class ControllerMappingTest {
@@ -62,6 +73,21 @@ class ControllerMappingTest {
 
     @MockitoBean
     private ReviewService reviewService;
+
+    @MockitoBean
+    private CurrentUserService currentUserService;
+
+    /** Stub currentUserService to return an ADMIN user by default for all tests.
+     *  This prevents NullPointerException / auth-check failures in AppUserController
+     *  which calls currentUserService.getCurrentUser() before delegating to the service. */
+    @BeforeEach
+    void stubCurrentUser() {
+        User adminUser = new User();
+        adminUser.setId(1L);
+        adminUser.setEmail("admin@terra.com");
+        adminUser.setRole(UserRole.ADMIN);
+        when(currentUserService.getCurrentUser()).thenReturn(adminUser);
+    }
 
     // --- User Endpoint Tests ---
 

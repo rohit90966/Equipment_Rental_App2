@@ -76,23 +76,29 @@ export const CATEGORY_METADATA = {
 
 export const getEquipmentImageUrl = (imageUrl, category) => {
   if (imageUrl) {
-    // 1. If it's already a full HTTP(S) URL
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      return imageUrl;
+    // 1. If it contains local /images/ path (even if erroneously prefixed by Supabase URL)
+    const localIdx = imageUrl.indexOf('/images/');
+    if (localIdx !== -1) {
+      return encodeURI(imageUrl.substring(localIdx));
     }
 
-    // 2. If it is a filename stored in Supabase Storage (e.g. "uuid.jpg" or "uuid.png")
+    // 2. If it's already a full HTTP(S) URL or relative static asset path
+    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('/')) {
+      return encodeURI(imageUrl);
+    }
+
+    // 3. If it is a filename stored in Supabase Storage (e.g. "uuid.jpg" or "uuid.png")
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
     const bucket = import.meta.env.VITE_SUPABASE_BUCKET || 'equipment-images';
 
     if (supabaseUrl) {
       // Clean trailing slash
       const base = supabaseUrl.replace(/\/+$/, '');
-      return `${base}/storage/v1/object/public/${bucket}/${imageUrl}`;
+      return `${base}/storage/v1/object/public/${bucket}/${encodeURI(imageUrl)}`;
     }
   }
 
-  // 3. Fallback gracefully to curated high-res category machinery photograph
+  // 4. Fallback gracefully to curated high-res category machinery photograph
   const cat = CATEGORY_METADATA[category] || CATEGORY_METADATA.TRACTOR;
   return cat.image;
 };

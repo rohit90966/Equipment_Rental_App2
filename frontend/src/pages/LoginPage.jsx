@@ -94,7 +94,7 @@ const LoginPage = () => {
             disabled={loading}
             className="w-full py-3 rounded-xl bg-forest-900 hover:bg-forest-800 text-ivory font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            {loading ? 'Authenticating...' : 'Sign In with HTTP Basic'}
+            {loading ? 'Signing In...' : 'Sign In'}
             {!loading && <ArrowRight className="w-4 h-4 text-lime-accent" />}
           </button>
         </form>

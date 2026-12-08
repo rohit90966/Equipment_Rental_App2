@@ -17,15 +17,21 @@ import {
 } from 'lucide-react';
 
 const Navbar = () => {
-  const { user, isAuthenticated, logout, isOwner, isFarmer, isAdmin } = useAuth();
+  const { user, isAuthenticated, logout, logoutAll, isOwner, isFarmer, isAdmin } = useAuth();
   const { theme, updateTheme, resetThemeCookie } = useThemeCookie();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
+    setProfileDropdownOpen(false);
+    navigate('/');
+  };
+
+  const handleLogoutAll = async () => {
+    await logoutAll();
     setProfileDropdownOpen(false);
     navigate('/');
   };
@@ -182,6 +188,14 @@ const Navbar = () => {
                     >
                       <LogOut className="w-4 h-4" />
                       Sign Out
+                    </button>
+
+                    <button
+                      onClick={handleLogoutAll}
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-[11px] text-amber-300/90 hover:bg-forest-800 transition text-left"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      Sign Out All Devices
                     </button>
                   </div>
                 )}

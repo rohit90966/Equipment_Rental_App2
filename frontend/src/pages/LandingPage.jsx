@@ -308,6 +308,10 @@ const LandingPage = () => {
                     <img
                       src={getEquipmentImageUrl(item.imageUrl, item.category)}
                       alt={item.name}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = (CATEGORY_METADATA[item.category] || CATEGORY_METADATA.TRACTOR).image;
+                      }}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-forest-900/80 backdrop-blur-md text-[10px] font-bold text-lime-accent uppercase">

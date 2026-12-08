@@ -26,5 +26,7 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
     List<Equipment> findByOwnerId(Long ownerId);
 
     List<Equipment> findByStatus(EquipmentStatus status);
-}
 
+    // Admin queries
+    long countByStatus(EquipmentStatus status);
+}

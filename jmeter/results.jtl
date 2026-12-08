@@ -1,0 +1,70 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1793341833184,59,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,334,156,1,1,http://localhost:8080/public/health,47,0,27
+1793341833395,6,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,334,156,2,2,http://localhost:8080/public/health,6,0,3
+1793341833254,90,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,17152,156,1,1,http://localhost:8080/api/equipment,88,0,0
+1793341833402,42,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,17152,156,2,2,http://localhost:8080/api/equipment,41,0,0
+1793341833428,36,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,17152,166,2,2,http://localhost:8080/api/equipment/available,35,0,0
+1793341833465,8,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,1236,158,2,2,http://localhost:8080/api/equipment/1,8,0,0
+1793341833474,8,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,344,166,2,2,http://localhost:8080/api/reviews/equipment/1,7,0,0
+1793341833446,36,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,17152,166,2,2,http://localhost:8080/api/equipment/available,36,0,0
+1793341833482,3,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,334,156,2,2,http://localhost:8080/public/health,3,0,0
+1793341833483,7,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,1236,158,2,2,http://localhost:8080/api/equipment/1,7,0,0
+1793341833491,8,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,344,166,2,2,http://localhost:8080/api/reviews/equipment/1,7,0,0
+1793341833500,4,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,334,156,2,2,http://localhost:8080/public/health,4,0,0
+1793341833486,40,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,17152,156,2,2,http://localhost:8080/api/equipment,40,0,0
+1793341833506,42,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,17152,156,2,2,http://localhost:8080/api/equipment,41,0,0
+1793341833528,40,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,17152,166,2,2,http://localhost:8080/api/equipment/available,40,0,0
+1793341833569,8,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,1236,158,2,2,http://localhost:8080/api/equipment/1,7,0,0
+1793341833577,8,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-1,text,true,,344,166,2,2,http://localhost:8080/api/reviews/equipment/1,8,0,0
+1793341833550,39,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,17152,166,1,1,http://localhost:8080/api/equipment/available,39,0,0
+1793341833590,7,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,1236,158,1,1,http://localhost:8080/api/equipment/1,7,0,0
+1793341833598,8,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-2,text,true,,344,166,1,1,http://localhost:8080/api/reviews/equipment/1,7,0,0
+1793341833792,6,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,334,156,1,1,http://localhost:8080/public/health,5,0,2
+1793341833798,44,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,17152,156,1,1,http://localhost:8080/api/equipment,44,0,0
+1793341833844,64,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,17152,166,1,1,http://localhost:8080/api/equipment/available,63,0,0
+1793341833910,19,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,1236,158,1,1,http://localhost:8080/api/equipment/1,19,0,0
+1793341833931,15,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,344,166,1,1,http://localhost:8080/api/reviews/equipment/1,15,0,0
+1793341833947,5,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,334,156,1,1,http://localhost:8080/public/health,5,0,0
+1793341833954,57,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,17152,156,1,1,http://localhost:8080/api/equipment,55,0,0
+1793341834013,47,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,17152,166,1,1,http://localhost:8080/api/equipment/available,46,0,0
+1793341834061,9,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,1236,158,1,1,http://localhost:8080/api/equipment/1,9,0,0
+1793341834071,10,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-3,text,true,,344,166,1,1,http://localhost:8080/api/reviews/equipment/1,10,0,0
+1793341834200,7,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,334,156,1,1,http://localhost:8080/public/health,7,0,3
+1793341834208,67,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,17152,156,1,1,http://localhost:8080/api/equipment,67,0,0
+1793341834278,65,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,17152,166,1,1,http://localhost:8080/api/equipment/available,65,0,0
+1793341834345,15,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,1236,158,1,1,http://localhost:8080/api/equipment/1,15,0,0
+1793341834362,16,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,344,166,1,1,http://localhost:8080/api/reviews/equipment/1,15,0,0
+1793341834380,5,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,334,156,1,1,http://localhost:8080/public/health,5,0,0
+1793341834387,67,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,17152,156,1,1,http://localhost:8080/api/equipment,65,0,0
+1793341834457,74,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,17152,166,1,1,http://localhost:8080/api/equipment/available,74,0,0
+1793341834533,14,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,1236,158,1,1,http://localhost:8080/api/equipment/1,13,0,0
+1793341834549,10,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-4,text,true,,344,166,1,1,http://localhost:8080/api/reviews/equipment/1,9,0,0
+1793341834592,6,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,334,156,1,1,http://localhost:8080/public/health,6,0,2
+1793341834599,52,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,17152,156,1,1,http://localhost:8080/api/equipment,51,0,0
+1793341834652,46,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,17152,166,1,1,http://localhost:8080/api/equipment/available,45,0,0
+1793341834699,8,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,1236,158,1,1,http://localhost:8080/api/equipment/1,8,0,0
+1793341834708,5,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,344,166,1,1,http://localhost:8080/api/reviews/equipment/1,5,0,0
+1793341834714,2,GET /public/health,200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,334,156,1,1,http://localhost:8080/public/health,2,0,0
+1793341834716,39,GET /api/equipment (All Listings),200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,17152,156,1,1,http://localhost:8080/api/equipment,39,0,0
+1793341834757,46,GET /api/equipment/available,200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,17152,166,1,1,http://localhost:8080/api/equipment/available,46,0,0
+1793341834804,8,GET /api/equipment/{id},200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,1236,158,1,1,http://localhost:8080/api/equipment/1,8,0,0
+1793341834813,7,GET /api/reviews/equipment/{equipmentId},200,,1. Public & Catalogue Endpoints (Load) 1-5,text,true,,344,166,1,1,http://localhost:8080/api/reviews/equipment/1,7,0,0
+1793341834825,112,GET /api/users/email/{email} (Farmer Profile),200,,2. Farmer Workflow & Geolocation Search 2-1,text,true,,719,280,1,1,http://localhost:8080/api/users/email/sunil.jagtap@terra.com,112,0,1
+1793341834938,120,GET /api/equipment/nearby (Haversine 25km),200,,2. Farmer Workflow & Geolocation Search 2-1,text,true,,14537,315,1,1,http://localhost:8080/api/equipment/nearby?lat=18.46251&lng=73.85801&radiusKm=25&available=true,120,0,0
+1793341835059,121,GET /api/bookings/my-bookings,200,,2. Farmer Workflow & Geolocation Search 2-1,text,true,,1236,266,1,1,http://localhost:8080/api/bookings/my-bookings,120,0,0
+1793341835327,123,GET /api/users/email/{email} (Farmer Profile),200,,2. Farmer Workflow & Geolocation Search 2-2,text,true,,719,280,1,1,http://localhost:8080/api/users/email/sunil.jagtap@terra.com,123,0,1
+1793341835452,174,GET /api/equipment/nearby (Haversine 25km),200,,2. Farmer Workflow & Geolocation Search 2-2,text,true,,14537,315,1,1,http://localhost:8080/api/equipment/nearby?lat=18.46251&lng=73.85801&radiusKm=25&available=true,174,0,0
+1793341835627,206,GET /api/bookings/my-bookings,200,,2. Farmer Workflow & Geolocation Search 2-2,text,true,,1236,266,1,1,http://localhost:8080/api/bookings/my-bookings,205,0,0
+1793341835846,135,GET /api/equipment/my-equipment (Owner),200,,3. Owner CRUD & Booking Lifecycle 3-1,text,true,,4810,210,1,1,http://localhost:8080/api/equipment/my-equipment,135,0,3
+1793341835982,181,POST /api/equipment (Create Listing),201,,3. Owner CRUD & Booking Lifecycle 3-1,text,true,,893,2307,1,1,http://localhost:8080/api/equipment,176,0,0
+1793341836164,110,PUT /api/equipment/{id} (Update Listing),200,,3. Owner CRUD & Booking Lifecycle 3-1,text,true,,901,334,1,1,http://localhost:8080/api/equipment/22,110,0,0
+1793341836275,160,DELETE /api/equipment/{id} (Cleanup Listing),204,,3. Owner CRUD & Booking Lifecycle 3-1,,true,,272,286,1,1,http://localhost:8080/api/equipment/22,0,0,0
+1793341836435,381,POST /api/bookings (Farmer Books Equipment),201,,3. Owner CRUD & Booking Lifecycle 3-1,text,true,,839,377,1,1,http://localhost:8080/api/bookings,380,0,0
+1793341836818,137,GET /api/bookings/{id}/payment-status,200,,3. Owner CRUD & Booking Lifecycle 3-1,text,true,,468,213,1,1,http://localhost:8080/api/bookings/3/payment-status,137,0,0
+1793341836955,124,PUT /api/bookings/{id}/cancel (Cleanup Booking),200,,3. Owner CRUD & Booking Lifecycle 3-1,text,true,,789,288,1,1,http://localhost:8080/api/bookings/3/cancel,123,0,0
+1793341837083,134,GET /api/admin/stats (Admin),200,,4. Admin Endpoints & RBAC Security Checks 4-1,text,true,,627,191,1,1,http://localhost:8080/api/admin/stats,134,0,1
+1793341837218,149,GET /api/admin/users (Paginated),200,,4. Admin Endpoints & RBAC Security Checks 4-1,text,true,,4078,206,1,1,http://localhost:8080/api/admin/users?page=0&size=10,149,0,0
+1793341837367,100,GET /api/admin/bookings (Paginated),200,,4. Admin Endpoints & RBAC Security Checks 4-1,text,true,,1998,209,1,1,http://localhost:8080/api/admin/bookings?page=0&size=10,100,0,0
+1793341837467,101,GET /api/admin/kafka/dlt (DLT Queue),200,,4. Admin Endpoints & RBAC Security Checks 4-1,text,true,,661,210,1,1,http://localhost:8080/api/admin/kafka/dlt?page=0&size=10,101,0,0
+1793341837568,107,GET /api/admin/stats (Farmer -> Expect 403 Forbidden),403,,4. Admin Endpoints & RBAC Security Checks 4-1,text,true,,447,199,1,1,http://localhost:8080/api/admin/stats,107,0,0
+1793341837678,14,GET /api/equipment/my-equipment (Unauthenticated -> Expect 401),401,,4. Admin Endpoints & RBAC Security Checks 4-1,,true,,330,143,1,1,http://localhost:8080/api/equipment/my-equipment,14,0,0
